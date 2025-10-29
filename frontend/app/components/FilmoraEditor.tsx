@@ -1,10 +1,13 @@
 ﻿'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Play, Pause, SkipBack, SkipForward, Volume2, Maximize, Download, Type, Plus, Wand2 } from 'lucide-react'
+import { Play, Pause, SkipBack, SkipForward, Volume2, Maximize, Download, Type, Plus, Wand2, Save, FolderOpen, Edit3 } from 'lucide-react'
 import SubtitleEditor from './SubtitleEditor'
 import Timeline from './TimelineEditor'
 import SubtitleGenerator from './SubtitleGenerator'
+import FileMenu from './FileMenu'
+import WelcomeModal from './WelcomeModal'
+import TextEditor from './TextEditor'
 import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
@@ -27,6 +30,13 @@ interface Subtitle {
     fontFamily: string
     backgroundColor: string
     position: 'top' | 'center' | 'bottom'
+    fontWeight?: 'normal' | 'bold'
+    fontStyle?: 'normal' | 'italic'
+    textDecoration?: 'none' | 'underline'
+    textAlign?: 'left' | 'center' | 'right' | 'justify'
+    lineHeight?: number
+    letterSpacing?: number
+    wordSpacing?: number
   }
 }
 
@@ -46,6 +56,7 @@ export default function FilmoraEditor() {
   
   const videoRef = useRef<HTMLVideoElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const projectFileInputRef = useRef<HTMLInputElement>(null)
 
   const [videoFilePath, setVideoFilePath] = useState<string>('')
   const [uploading, setUploading] = useState(false)
@@ -55,10 +66,51 @@ export default function FilmoraEditor() {
   const [globalFontSize, setGlobalFontSize] = useState(24)
   const [globalColor, setGlobalColor] = useState('#FFFFFF')
   const [globalKaraokeColor, setGlobalKaraokeColor] = useState('#FFD700')
-  const [globalFontFamily, setGlobalFontFamily] = useState('Arial')
+  const [globalFontFamily, setGlobalFontFamily] = useState('Helvetica Neue')
   const [globalBackgroundColor, setGlobalBackgroundColor] = useState('rgba(0, 0, 0, 0.5)')
+
+  // Función para actualizar el fondo de todos los subtítulos existentes
+  const updateAllSubtitlesBackground = (newBackgroundColor: string) => {
+    setSubtitles(prevSubtitles => 
+      prevSubtitles.map(sub => ({
+        ...sub,
+        style: {
+          ...sub.style,
+          backgroundColor: newBackgroundColor
+        }
+      }))
+    );
+  }
+
+  // Función para actualizar el espaciado entre palabras de todos los subtítulos existentes
+  const updateAllSubtitlesWordSpacing = (newWordSpacing: number) => {
+    setSubtitles(prevSubtitles => 
+      prevSubtitles.map(sub => ({
+        ...sub,
+        style: {
+          ...sub.style,
+          wordSpacing: newWordSpacing
+        }
+      }))
+    );
+  }
   const [globalPosition, setGlobalPosition] = useState<'top' | 'center' | 'bottom'>('bottom')
-  const [globalPositionY, setGlobalPositionY] = useState(20) // Posición en píxeles desde abajo
+  const [globalPositionY, setGlobalPositionY] = useState(20)
+  
+  // Configuración de borde
+  const [globalBorderColor, setGlobalBorderColor] = useState('#000000')
+  const [globalBorderSize, setGlobalBorderSize] = useState(2)
+  const [globalBorderEnabled, setGlobalBorderEnabled] = useState(false)
+  const [globalBlackBorderEnabled, setGlobalBlackBorderEnabled] = useState(false)
+  
+  // Opciones de edición de texto
+  const [globalFontWeight, setGlobalFontWeight] = useState<'normal' | 'bold'>('normal')
+  const [globalFontStyle, setGlobalFontStyle] = useState<'normal' | 'italic'>('normal')
+  const [globalTextDecoration, setGlobalTextDecoration] = useState<'none' | 'underline'>('none')
+  const [globalTextAlign, setGlobalTextAlign] = useState<'left' | 'center' | 'right' | 'justify'>('center')
+  const [globalLineHeight, setGlobalLineHeight] = useState(1.2)
+  const [globalLetterSpacing, setGlobalLetterSpacing] = useState(0)
+  const [globalWordSpacing, setGlobalWordSpacing] = useState(0)
   
   // Ajustes de video
   const [brightness, setBrightness] = useState(100)
@@ -68,6 +120,13 @@ export default function FilmoraEditor() {
   
   // Pestaña activa en panel derecho
   const [rightPanelTab, setRightPanelTab] = useState<'styles' | 'video'>('styles')
+
+  // Estado del proyecto
+  const [currentProjectId, setCurrentProjectId] = useState<string | null>(null)
+  const [currentProjectName, setCurrentProjectName] = useState<string>('Proyecto sin nombre')
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [lastSavedData, setLastSavedData] = useState<any>(null)
+  const [showWelcomeModal, setShowWelcomeModal] = useState(true) // Mostrar modal al inicio
 
 
   // Cargar video y subirlo automáticamente al servidor
@@ -94,7 +153,14 @@ export default function FilmoraEditor() {
           // Guardar la ruta del servidor
           const serverPath = response.data.project.path
           setVideoFilePath(serverPath)
+          
+          // Construir la URL del servidor para el video
+          const fileName = response.data.project.filename
+          const serverVideoUrl = `${API_URL}/uploads/${fileName}`
+          setVideoUrl(serverVideoUrl)
+          
           console.log('✅ Video subido:', serverPath)
+          console.log('📹 URL del servidor:', serverVideoUrl)
         }
       } catch (error: any) {
         console.error('❌ Error subiendo video:', error)
@@ -126,7 +192,28 @@ export default function FilmoraEditor() {
   const handleLoadedMetadata = () => {
     if (videoRef.current) {
       setDuration(videoRef.current.duration)
+      console.log('✅ Video metadata cargado:', {
+        duration: videoRef.current.duration,
+        videoWidth: videoRef.current.videoWidth,
+        videoHeight: videoRef.current.videoHeight,
+        src: videoRef.current.src,
+        readyState: videoRef.current.readyState,
+        networkState: videoRef.current.networkState
+      })
     }
+  }
+
+  const handleCanPlay = () => {
+    console.log('✅ Video listo para reproducir')
+    // No reproducir automáticamente - el usuario debe hacer clic en play
+  }
+
+  const handleLoadStart = () => {
+    // Video iniciando carga
+  }
+
+  const handleWaiting = () => {
+    // Video esperando datos
   }
 
   const seekTo = (time: number) => {
@@ -164,26 +251,438 @@ export default function FilmoraEditor() {
         color: globalColor,
         fontFamily: globalFontFamily,
         backgroundColor: globalBackgroundColor,
-        position: globalPosition
+        position: globalPosition,
+        fontWeight: globalFontWeight,
+        fontStyle: globalFontStyle,
+        textDecoration: globalTextDecoration,
+        textAlign: globalTextAlign,
+        lineHeight: globalLineHeight,
+        letterSpacing: globalLetterSpacing,
+        wordSpacing: globalWordSpacing
       }
     }
-    setSubtitles([...subtitles, newSubtitle])
+    setSubtitles(prevSubtitles => [...prevSubtitles, newSubtitle])
     setSelectedSubtitle(newSubtitle.id)
+    setHasUnsavedChanges(true)
   }
 
-  // Actualizar subtítulo
+  // Actualizar subtítulo usando forma funcional para evitar problemas de estado obsoleto
   const updateSubtitle = (id: number, updates: Partial<Subtitle>) => {
-    setSubtitles(subtitles.map(sub => 
-      sub.id === id ? { ...sub, ...updates } : sub
-    ))
+    setSubtitles(prevSubtitles => prevSubtitles.map(sub => {
+      if (sub.id === id) {
+        const updatedSub = { ...sub, ...updates }
+        
+        // Si se actualiza el texto y es diferente a las palabras, limpiar palabras para mostrar texto corregido
+        if (updates.text !== undefined && sub.words) {
+          const wordsText = sub.words.map(w => w.word).join(' ').trim()
+          if (updates.text.trim() !== wordsText) {
+            updatedSub.words = undefined // Limpiar palabras para mostrar texto editado
+          }
+        }
+        
+        // Merge profundo del estilo si está presente
+        if (updates.style) {
+          updatedSub.style = {
+            ...sub.style,
+            ...updates.style
+          }
+        }
+        
+        return updatedSub
+      }
+      return sub
+    }))
+    setHasUnsavedChanges(true)
   }
 
-  // Eliminar subtítulo
+  // Eliminar subtítulo usando forma funcional
   const deleteSubtitle = (id: number) => {
-    setSubtitles(subtitles.filter(sub => sub.id !== id))
+    setSubtitles(prevSubtitles => prevSubtitles.filter(sub => sub.id !== id))
     if (selectedSubtitle === id) {
       setSelectedSubtitle(null)
     }
+    setHasUnsavedChanges(true)
+  }
+
+  // Guardar proyecto
+  const saveProject = async (projectName?: string) => {
+    try {
+      const projectId = currentProjectId || `project_${Date.now()}`
+      const name = projectName || currentProjectName || `Proyecto ${new Date().toLocaleDateString()}`
+
+      // Extraer el nombre del archivo desde videoFilePath o usar el File.name
+      const actualFileName = videoFilePath ? videoFilePath.split(/[\\/]/).pop() : (videoFile?.name || null)
+      
+      const projectData = {
+        id: projectId,
+        name,
+        videoPath: videoFilePath,
+        videoFileName: actualFileName, // Usar el nombre real del archivo (UUID.mp4)
+        subtitles,
+        metadata: {
+          duration,
+          currentTime,
+          volume,
+          zoom,
+          globalFontSize,
+          globalColor,
+          globalKaraokeColor,
+          globalFontFamily,
+          globalBackgroundColor,
+          globalPosition,
+          globalPositionY,
+          globalBorderColor,
+          globalBorderSize,
+          globalBorderEnabled,
+          globalBlackBorderEnabled,
+          globalFontWeight,
+          globalFontStyle,
+          globalTextDecoration,
+          globalTextAlign,
+          globalLineHeight,
+          globalLetterSpacing,
+          globalWordSpacing,
+          brightness,
+          contrast,
+          saturation,
+          sharpness
+        },
+        settings: {
+          exportQuality
+        },
+        createdAt: lastSavedData?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
+
+      const response = await axios.post(`${API_URL}/api/projects`, projectData)
+
+      if (response.data.success) {
+        setCurrentProjectId(projectId)
+        setCurrentProjectName(name)
+        setHasUnsavedChanges(false)
+        setLastSavedData(projectData)
+        console.log(`✅ Proyecto guardado: ${name}`)
+        return true
+      }
+      return false
+    } catch (error: any) {
+      console.error('Error guardando proyecto:', error)
+      alert(`❌ Error guardando proyecto: ${error.response?.data?.message || error.message}`)
+      return false
+    }
+  }
+
+  // Guardar como nuevo proyecto
+  const saveProjectAs = async () => {
+    const projectName = prompt('Nombre del proyecto:', currentProjectName)
+    if (projectName) {
+      await saveProject(projectName)
+    }
+  }
+
+  // Guardar como archivo .veproj
+  const saveProjectAsFile = async () => {
+    try {
+      // Extraer el nombre del archivo desde videoFilePath o usar el File.name
+      const actualFileName = videoFilePath ? videoFilePath.split(/[\\/]/).pop() : (videoFile?.name || null)
+      
+      const projectData = {
+        version: '1.0.0',
+        editor: 'Video Copilot Editor',
+        id: currentProjectId || `project_${Date.now()}`,
+        name: currentProjectName || `Proyecto ${new Date().toLocaleDateString()}`,
+        videoPath: videoFilePath,
+        videoFileName: actualFileName, // Usar el nombre real del archivo (UUID.mp4)
+        subtitles,
+        metadata: {
+          duration,
+          currentTime,
+          volume,
+          zoom,
+          globalFontSize,
+          globalColor,
+          globalKaraokeColor,
+          globalFontFamily,
+          globalBackgroundColor,
+          globalPosition,
+          globalPositionY,
+          globalBorderColor,
+          globalBorderSize,
+          globalBorderEnabled,
+          globalBlackBorderEnabled,
+          globalFontWeight,
+          globalFontStyle,
+          globalTextDecoration,
+          globalTextAlign,
+          globalLineHeight,
+          globalLetterSpacing,
+          globalWordSpacing,
+          brightness,
+          contrast,
+          saturation,
+          sharpness
+        },
+        settings: {
+          exportQuality
+        },
+        createdAt: lastSavedData?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
+
+      const blob = new Blob([JSON.stringify(projectData, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${projectData.name.replace(/[^a-zA-Z0-9]/g, '_')}.veproj`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+
+      console.log(`✅ Proyecto guardado como archivo: ${link.download}`)
+    } catch (error: any) {
+      console.error('Error guardando proyecto como archivo:', error)
+      alert(`❌ Error guardando proyecto: ${error.message}`)
+    }
+  }
+
+  // Cargar proyecto desde servidor
+  const loadProject = async (projectId: string) => {
+    try {
+      const response = await axios.get(`${API_URL}/api/projects/${projectId}`)
+      
+      if (response.data.success) {
+        const project = response.data.project
+        
+        // Cargar datos del proyecto
+        setCurrentProjectId(project.id)
+        setCurrentProjectName(project.name)
+        setVideoFilePath(project.videoPath || '')
+        setSubtitles(project.subtitles || [])
+        
+        // Cargar metadatos
+        if (project.metadata) {
+          setDuration(project.metadata.duration || 0)
+          setCurrentTime(project.metadata.currentTime || 0)
+          setVolume(project.metadata.volume || 1)
+          setZoom(project.metadata.zoom || 100)
+          setGlobalFontSize(project.metadata.globalFontSize || 24)
+          setGlobalColor(project.metadata.globalColor || '#FFFFFF')
+          setGlobalKaraokeColor(project.metadata.globalKaraokeColor || '#FFD700')
+          setGlobalFontFamily(project.metadata.globalFontFamily || 'Helvetica Neue')
+          setGlobalBackgroundColor(project.metadata.globalBackgroundColor || 'rgba(0, 0, 0, 0.5)')
+          setGlobalPosition(project.metadata.globalPosition || 'bottom')
+          setGlobalPositionY(project.metadata.globalPositionY || 20)
+          setGlobalBorderColor(project.metadata.globalBorderColor || '#000000')
+          setGlobalBorderSize(project.metadata.globalBorderSize || 2)
+          setGlobalBorderEnabled(project.metadata.globalBorderEnabled || false)
+          setGlobalBlackBorderEnabled(project.metadata.globalBlackBorderEnabled || false)
+          setGlobalFontWeight(project.metadata.globalFontWeight || 'normal')
+          setGlobalFontStyle(project.metadata.globalFontStyle || 'normal')
+          setGlobalTextDecoration(project.metadata.globalTextDecoration || 'none')
+          setGlobalTextAlign(project.metadata.globalTextAlign || 'center')
+          setGlobalLineHeight(project.metadata.globalLineHeight || 1.2)
+          setGlobalLetterSpacing(project.metadata.globalLetterSpacing || 0)
+          setGlobalWordSpacing(project.metadata.globalWordSpacing || 0)
+          setBrightness(project.metadata.brightness || 100)
+          setContrast(project.metadata.contrast || 100)
+          setSaturation(project.metadata.saturation || 100)
+          setSharpness(project.metadata.sharpness || 0)
+        }
+        
+        // Cargar video si existe
+        if (project.videoPath) {
+          // Construir URL desde el videoPath (nombre del archivo)
+          const fileName = project.videoFileName || (typeof project.videoPath === 'string' ? project.videoPath.split(/[\\/]/).pop() : '')
+          if (fileName) {
+            const videoUrl = `${API_URL}/uploads/${fileName}`
+            console.log('🎬 Cargando video desde servidor:', { videoPath: project.videoPath, fileName, videoUrl })
+            setVideoUrl(videoUrl)
+          }
+        } else if (project.videoUrl) {
+          // Fallback: usar URL guardada (para compatibilidad con proyectos antiguos)
+          console.log('🎬 Cargando video con URL guardada (legacy):', project.videoUrl)
+          setVideoUrl(project.videoUrl)
+        }
+        
+        setHasUnsavedChanges(false)
+        setLastSavedData(project)
+        console.log(`✅ Proyecto cargado: ${project.name}`)
+      }
+    } catch (error: any) {
+      console.error('Error cargando proyecto:', error)
+      alert(`❌ Error cargando proyecto: ${error.response?.data?.message || error.message}`)
+    }
+  }
+
+  // Cargar proyecto desde archivo .veproj
+  const loadProjectFromFile = async (file: File) => {
+    try {
+      const text = await file.text()
+      const project = JSON.parse(text)
+
+      // Validar formato del archivo
+      if (!project.version || !project.editor || project.editor !== 'Video Copilot Editor') {
+        throw new Error('Formato de archivo inválido. Este archivo no es un proyecto de Video Copilot Editor.')
+      }
+
+      // Cargar datos del proyecto
+      setCurrentProjectId(project.id)
+      setCurrentProjectName(project.name)
+      setVideoFilePath(project.videoPath || '')
+      setSubtitles(project.subtitles || [])
+
+      // Cargar metadatos
+      if (project.metadata) {
+        setDuration(project.metadata.duration || 0)
+        setCurrentTime(project.metadata.currentTime || 0)
+        setVolume(project.metadata.volume || 1)
+        setZoom(project.metadata.zoom || 100)
+        setGlobalFontSize(project.metadata.globalFontSize || 24)
+        setGlobalColor(project.metadata.globalColor || '#FFFFFF')
+        setGlobalKaraokeColor(project.metadata.globalKaraokeColor || '#FFD700')
+        setGlobalFontFamily(project.metadata.globalFontFamily || 'Helvetica Neue')
+        setGlobalBackgroundColor(project.metadata.globalBackgroundColor || 'rgba(0, 0, 0, 0.5)')
+        setGlobalPosition(project.metadata.globalPosition || 'bottom')
+        setGlobalPositionY(project.metadata.globalPositionY || 20)
+        setGlobalBorderColor(project.metadata.globalBorderColor || '#000000')
+        setGlobalBorderSize(project.metadata.globalBorderSize || 2)
+        setGlobalBorderEnabled(project.metadata.globalBorderEnabled || false)
+        setGlobalBlackBorderEnabled(project.metadata.globalBlackBorderEnabled || false)
+        setGlobalFontWeight(project.metadata.globalFontWeight || 'normal')
+        setGlobalFontStyle(project.metadata.globalFontStyle || 'normal')
+        setGlobalTextDecoration(project.metadata.globalTextDecoration || 'none')
+        setGlobalTextAlign(project.metadata.globalTextAlign || 'center')
+        setGlobalLineHeight(project.metadata.globalLineHeight || 1.2)
+        setGlobalLetterSpacing(project.metadata.globalLetterSpacing || 0)
+        setGlobalWordSpacing(project.metadata.globalWordSpacing || 0)
+        setBrightness(project.metadata.brightness || 100)
+        setContrast(project.metadata.contrast || 100)
+        setSaturation(project.metadata.saturation || 100)
+        setSharpness(project.metadata.sharpness || 0)
+      }
+
+      if (project.settings) {
+        setExportQuality(project.settings.exportQuality || 'high')
+      }
+
+      // Cargar video si existe
+      if (project.videoPath) {
+        // Construir URL desde el videoPath (nombre del archivo)
+        const fileName = project.videoFileName || (typeof project.videoPath === 'string' ? project.videoPath.split(/[\\/]/).pop() : '')
+        if (fileName) {
+          const videoUrl = `${API_URL}/uploads/${fileName}`
+          console.log('🎬 Cargando video desde archivo en servidor:', { videoPath: project.videoPath, fileName, videoUrl })
+          setVideoUrl(videoUrl)
+        }
+      } else if (project.videoUrl) {
+        // Fallback: usar URL guardada (para compatibilidad con proyectos antiguos)
+        console.log('🎬 Cargando video desde archivo con URL guardada (legacy):', project.videoUrl)
+        setVideoUrl(project.videoUrl)
+      }
+
+      setHasUnsavedChanges(false)
+      setLastSavedData(project)
+      console.log(`✅ Proyecto cargado desde archivo: ${project.name}`)
+    } catch (error: any) {
+      console.error('Error cargando proyecto desde archivo:', error)
+      alert(`❌ Error cargando proyecto: ${error.message}`)
+    }
+  }
+
+  // Nuevo proyecto desde modal de bienvenida
+  const handleNewProjectFromModal = async (projectName: string) => {
+    try {
+      console.log('📝 Creando nuevo proyecto:', projectName)
+      
+      // Limpiar el editor
+      setCurrentProjectId(null)
+      setCurrentProjectName(projectName)
+      setVideoFile(null)
+      setVideoUrl('')
+      setVideoFilePath('')
+      setSubtitles([])
+      setSelectedSubtitle(null)
+      setCurrentTime(0)
+      setDuration(0)
+      setHasUnsavedChanges(false)
+      setLastSavedData(null)
+
+      // Guardar el nuevo proyecto vacío inmediatamente
+      await saveProject(projectName)
+      
+      // Ocultar modal y mostrar editor
+      setShowWelcomeModal(false)
+      console.log('✅ Proyecto creado y modal cerrado')
+    } catch (error) {
+      console.error('❌ Error creando proyecto:', error)
+      alert(`Error al crear el proyecto: ${error instanceof Error ? error.message : 'Error desconocido'}`)
+    }
+  }
+
+  // Cargar proyecto desde modal de bienvenida
+  const handleLoadProjectFromModal = async (projectId: string) => {
+    try {
+      console.log('📂 Cargando proyecto:', projectId)
+      await loadProject(projectId)
+      setShowWelcomeModal(false)
+      console.log('✅ Proyecto cargado y modal cerrado')
+    } catch (error) {
+      console.error('❌ Error cargando proyecto:', error)
+      alert(`Error al cargar el proyecto: ${error instanceof Error ? error.message : 'Error desconocido'}`)
+    }
+  }
+
+  // Cargar proyecto desde archivo desde modal de bienvenida
+  const handleLoadFileFromModal = async (file: File) => {
+    try {
+      console.log('📁 Cargando proyecto desde archivo:', file.name)
+      await loadProjectFromFile(file)
+      setShowWelcomeModal(false)
+      console.log('✅ Proyecto cargado desde archivo y modal cerrado')
+    } catch (error) {
+      console.error('❌ Error cargando proyecto desde archivo:', error)
+      alert(`Error al cargar el proyecto: ${error instanceof Error ? error.message : 'Error desconocido'}`)
+    }
+  }
+
+  // Nuevo proyecto
+  const newProject = async () => {
+    // Preguntar si quiere guardar cambios actuales
+    if (hasUnsavedChanges && currentProjectId) {
+      const save = confirm('¿Tienes cambios sin guardar. ¿Quieres guardar el proyecto actual antes de crear uno nuevo?')
+      if (save) {
+        await saveProject()
+      } else {
+        if (!confirm('¿Estás seguro de que quieres continuar sin guardar?')) {
+          return
+        }
+      }
+    }
+
+    // Pedir nombre del nuevo proyecto
+    const projectName = prompt('Nombre del nuevo proyecto:', `Proyecto ${new Date().toLocaleDateString()}`)
+    
+    if (!projectName) {
+      // Si cancela, no hacer nada
+      return
+    }
+
+    // Limpiar el editor
+    setCurrentProjectId(null)
+    setCurrentProjectName(projectName)
+    setVideoFile(null)
+    setVideoUrl('')
+    setVideoFilePath('')
+    setSubtitles([])
+    setSelectedSubtitle(null)
+    setCurrentTime(0)
+    setDuration(0)
+    setHasUnsavedChanges(false)
+    setLastSavedData(null)
+
+    // Guardar el nuevo proyecto vacío inmediatamente
+    await saveProject(projectName)
   }
 
   const formatTime = (seconds: number) => {
@@ -194,12 +693,35 @@ export default function FilmoraEditor() {
 
   return (
     <div className="h-screen flex flex-col bg-slate-900">
-      {/* Header */}
-      <div className="bg-slate-800 border-b border-slate-700 p-4 flex items-center justify-between">
+      {/* Modal de bienvenida */}
+      {showWelcomeModal && (
+        <WelcomeModal
+          onNewProject={handleNewProjectFromModal}
+          onLoadProject={handleLoadProjectFromModal}
+          onLoadFile={handleLoadFileFromModal}
+        />
+      )}
+
+      {/* Editor (solo se muestra si no está el modal de bienvenida) */}
+      {!showWelcomeModal && (
+        <>
+          {/* Header */}
+          <div className="bg-slate-800 border-b border-slate-700 p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
+          <FileMenu
+            onNewProject={newProject}
+            onSave={() => saveProject()}
+            onSaveAs={saveProjectAs}
+            onLoadProject={loadProject}
+            currentProjectId={currentProjectId}
+            hasUnsavedChanges={hasUnsavedChanges}
+          />
           <h1 className="text-xl font-bold text-white">Editor de Video</h1>
+          {currentProjectName && (
+            <span className="text-sm text-slate-400">{currentProjectName}</span>
+          )}
           {videoFile && (
-            <span className="text-sm text-slate-400">{videoFile.name}</span>
+            <span className="text-sm text-slate-500">• {videoFile.name}</span>
           )}
         </div>
         <div className="flex gap-2">
@@ -216,6 +738,32 @@ export default function FilmoraEditor() {
             onChange={handleFileSelect}
             className="hidden"
           />
+          <input
+            ref={projectFileInputRef}
+            type="file"
+            accept=".veproj"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (file) {
+                loadProjectFromFile(file)
+              }
+            }}
+            className="hidden"
+          />
+          <button
+            onClick={() => saveProjectAsFile()}
+            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors flex items-center gap-2"
+          >
+            <Save className="w-4 h-4" />
+            Guardar Archivo
+          </button>
+          <button
+            onClick={() => projectFileInputRef.current?.click()}
+            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors flex items-center gap-2"
+          >
+            <FolderOpen className="w-4 h-4" />
+            Abrir Archivo
+          </button>
           <button
             onClick={() => setShowExportModal(true)}
             disabled={!videoFile || subtitles.length === 0}
@@ -371,23 +919,27 @@ export default function FilmoraEditor() {
             </div>
           )}
           
-          <div className="flex-1 flex items-center justify-center relative overflow-auto">
+          <div className="flex-1 flex items-center justify-center relative overflow-auto bg-black">
             {videoUrl ? (
-              <div 
-                className="relative inline-block"
-                style={{
-                  maxWidth: '100%',
-                  maxHeight: '100%',
-                  transform: `scale(${zoom / 100})`,
-                  transformOrigin: 'center center',
-                  transition: 'transform 0.2s ease'
-                }}
-              >
+              <div className="relative">
                 <video
                   ref={videoRef}
                   src={videoUrl}
+                  controls
+                  playsInline
+                  preload="metadata"
                   onTimeUpdate={handleTimeUpdate}
                   onLoadedMetadata={handleLoadedMetadata}
+                  onCanPlay={handleCanPlay}
+                  onLoadStart={handleLoadStart}
+                  onWaiting={handleWaiting}
+                  onPlay={() => setPlaying(true)}
+                  onPause={() => setPlaying(false)}
+                  onError={(e) => {
+                    console.error('❌ Error del video:', e);
+                    console.error('Video src:', videoUrl);
+                    console.error('Video error details:', e.currentTarget.error);
+                  }}
                   style={{
                     maxWidth: '100%',
                     maxHeight: '53vh',
@@ -405,53 +957,121 @@ export default function FilmoraEditor() {
                   if (!currentSubtitle) return null
                   return (
                   <div
-                    className="absolute pointer-events-none flex items-center justify-center"
+                    key={`subtitle-${currentSubtitle.id}-${currentSubtitle.text}-${globalFontSize}`}
+                    className="pointer-events-none"
                     style={{
-                      left: '5px',
-                      right: '5px',
-                      bottom: `${globalPositionY}px`
+                      position: 'absolute',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      bottom: `${globalPositionY}px`,
+                      width: '95%',
+                      textAlign: 'center'
                     }}
                   >
                     <div
                       className="text-center rounded"
                       style={{
                         fontSize: `${globalFontSize}px`,
-                        fontFamily: globalFontFamily,
-                        backgroundColor: globalBackgroundColor,
+                        fontFamily: currentSubtitle.style?.fontFamily || globalFontFamily,
+                        backgroundColor: (() => {
+                          // Usar el estilo del subtítulo si existe, sino usar el global
+                          const bgColor = currentSubtitle.style?.backgroundColor || globalBackgroundColor;
+                          if (bgColor === 'transparent') {
+                            return 'transparent';
+                          }
+                          return bgColor;
+                        })(),
+                        fontWeight: currentSubtitle.style?.fontWeight || globalFontWeight,
+                        fontStyle: currentSubtitle.style?.fontStyle || globalFontStyle,
+                        textDecoration: currentSubtitle.style?.textDecoration || globalTextDecoration,
+                        textAlign: currentSubtitle.style?.textAlign || globalTextAlign,
+                        lineHeight: currentSubtitle.style?.lineHeight || globalLineHeight,
+                        letterSpacing: `${currentSubtitle.style?.letterSpacing || globalLetterSpacing}px`,
+                        wordSpacing: `${currentSubtitle.style?.wordSpacing || globalWordSpacing}px`,
                         maxWidth: '95%',
-                        lineHeight: '1.5',
                         display: 'inline-block',
-                        padding: '8px 16px',
+                        padding: (() => {
+                          const bgColor = currentSubtitle.style?.backgroundColor || globalBackgroundColor;
+                          return bgColor === 'transparent' ? '0px' : '8px 16px';
+                        })(),
                         boxSizing: 'border-box'
                       }}
                     >
-                      {currentSubtitle.words && currentSubtitle.words.length > 0 ? (
-                        // Efecto Karaoke: resaltar palabra por palabra
-                        currentSubtitle.words.map((wordObj, idx) => {
-                          const isActive = currentTime >= wordObj.start && currentTime <= wordObj.end
+                      {(() => {
+                        // Si el subtítulo tiene palabras y el texto coincide con las palabras (no editado manualmente), mostrar karaoke
+                        const wordsText = currentSubtitle.words?.map(w => w.word).join(' ') || ''
+                        const textMatchesWords = currentSubtitle.text.trim() === wordsText.trim()
+                        
+                        // Función para calcular progreso de animación (0 a 1) - EFECTO OPUS CLIP
+                        const getWordAnimationProgress = (wordStart: number, wordEnd: number, currentTime: number) => {
+                          if (currentTime < wordStart) return 0
+                          if (currentTime > wordEnd) return 1
+                          const duration = wordEnd - wordStart
+                          if (duration === 0) return 1
+                          return (currentTime - wordStart) / duration
+                        }
+                        
+                        if (currentSubtitle.words && currentSubtitle.words.length > 0 && textMatchesWords) {
+                          // EFECTO KARAOKE OPUS CLIP: Las letras crecen mientras cambian de color (CLON EXACTO)
+                          return currentSubtitle.words.map((wordObj, idx) => {
+                            const isActive = currentTime >= wordObj.start && currentTime <= wordObj.end
+                            const progress = getWordAnimationProgress(wordObj.start, wordObj.end, currentTime)
+                            
+                            // Calcular escala: empieza en 1.0 (tamaño normal) y crece hasta 1.25 (25% más grande) cuando está activo
+                            // Progreso suave basado en el tiempo dentro de la palabra
+                            const scale = isActive ? 1.0 + (progress * 0.25) : 1.0
+                            
+                            return (
+                              <span
+                                key={idx}
+                                style={{
+                                  color: isActive ? globalKaraokeColor : globalColor,
+                                  fontWeight: isActive ? 'bold' : (currentSubtitle.style?.fontWeight || globalFontWeight),
+                                  fontStyle: currentSubtitle.style?.fontStyle || globalFontStyle,
+                                  textDecoration: currentSubtitle.style?.textDecoration || globalTextDecoration,
+                                  letterSpacing: `${currentSubtitle.style?.letterSpacing || globalLetterSpacing}px`,
+                                  transform: `scale(${scale})`,
+                                  transition: 'color 0.05s ease, font-weight 0.05s ease, transform 0.05s ease, text-shadow 0.05s ease',
+                                  marginRight: `${(currentSubtitle.style?.wordSpacing || globalWordSpacing) + 4}px`,
+                                  display: 'inline-block',
+                                  whiteSpace: 'nowrap',
+                                  transformOrigin: 'center bottom', // Cambiar a bottom para que no se mueva hacia arriba
+                                  // Borde de texto
+                                  WebkitTextStroke: globalBorderEnabled ? `${globalBorderSize}px ${globalBorderColor}` : 'none',
+                                  // Borde negro externo con text-shadow
+                                  textShadow: isActive ? 
+                                    (globalBlackBorderEnabled ? 
+                                      `0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 15px ${globalKaraokeColor}CC, 0 0 30px ${globalKaraokeColor}88` : 
+                                      `0 0 15px ${globalKaraokeColor}CC, 0 0 30px ${globalKaraokeColor}88`) :
+                                    (globalBlackBorderEnabled ? 
+                                      `0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000` : 
+                                      'none')
+                                }}
+                              >
+                                {wordObj.word}
+                              </span>
+                            )
+                          })
+                        } else {
+                          // Texto editado manualmente o sin karaoke, mostrar texto corregido
                           return (
-                            <span
-                              key={idx}
-                              style={{
-                                color: isActive ? globalKaraokeColor : globalColor,
-                                fontWeight: isActive ? 'bold' : 'normal',
-                                textShadow: isActive ? `0 0 10px ${globalKaraokeColor}CC` : 'none',
-                                transition: 'color 0.1s ease, font-weight 0.1s ease, text-shadow 0.1s ease',
-                                marginRight: '0.3em',
-                                display: 'inline-block',
-                                whiteSpace: 'nowrap'
-                              }}
-                            >
-                              {wordObj.word}
+                            <span style={{ 
+                              color: currentSubtitle.style?.color || globalColor,
+                              fontWeight: currentSubtitle.style?.fontWeight || globalFontWeight,
+                              fontStyle: currentSubtitle.style?.fontStyle || globalFontStyle,
+                              textDecoration: currentSubtitle.style?.textDecoration || globalTextDecoration,
+                              letterSpacing: `${currentSubtitle.style?.letterSpacing || globalLetterSpacing}px`,
+                              WebkitTextStroke: globalBorderEnabled ? `${globalBorderSize}px ${globalBorderColor}` : 'none',
+                              // Borde negro externo con text-shadow
+                              textShadow: globalBlackBorderEnabled ? 
+                                `0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000` : 
+                                'none'
+                            }}>
+                              {currentSubtitle.text}
                             </span>
                           )
-                        })
-                      ) : (
-                        // Sin karaoke, solo mostrar texto
-                        <span style={{ color: globalColor }}>
-                          {currentSubtitle.text}
-                        </span>
-                      )}
+                        }
+                      })()}
                     </div>
                   </div>
                   )
@@ -584,9 +1204,8 @@ export default function FilmoraEditor() {
                     onChange={(e) => setGlobalFontFamily(e.target.value)}
                     className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white"
                   >
-                    <option value="Arial">Arial</option>
-                    <option value="Helvetica">Helvetica</option>
                     <option value="Helvetica Neue">Helvetica Neue</option>
+                    <option value="Arial">Arial</option>
                     <option value="Times New Roman">Times New Roman</option>
                     <option value="Courier New">Courier New</option>
                     <option value="Verdana">Verdana</option>
@@ -652,17 +1271,49 @@ export default function FilmoraEditor() {
                   <label className="block text-sm text-slate-300 mb-2">Fondo</label>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => setGlobalBackgroundColor('rgba(0, 0, 0, 0.5)')}
-                      className="flex-1 p-2 bg-black/50 border border-slate-600 rounded text-white text-xs"
+                      onClick={() => {
+                        setGlobalBackgroundColor('rgba(0, 0, 0, 0.5)');
+                        updateAllSubtitlesBackground('rgba(0, 0, 0, 0.5)');
+                      }}
+                      className={`flex-1 p-2 border rounded text-white text-xs ${
+                        globalBackgroundColor === 'rgba(0, 0, 0, 0.5)' 
+                          ? 'bg-blue-600 border-blue-500' 
+                          : 'bg-black/50 border-slate-600'
+                      }`}
                     >
                       Negro
                     </button>
                     <button
-                      onClick={() => setGlobalBackgroundColor('transparent')}
-                      className="flex-1 p-2 border border-slate-600 rounded text-white text-xs"
+                      onClick={() => {
+                        setGlobalBackgroundColor('transparent');
+                        updateAllSubtitlesBackground('transparent');
+                      }}
+                      className={`flex-1 p-2 border rounded text-white text-xs ${
+                        globalBackgroundColor === 'transparent' 
+                          ? 'bg-blue-600 border-blue-500' 
+                          : 'border-slate-600'
+                      }`}
                     >
                       Sin fondo
                     </button>
+                  </div>
+                  <div className="text-xs text-slate-400 mt-1">
+                    Actual: {globalBackgroundColor === 'transparent' ? 'Sin fondo' : 'Negro con transparencia'}
+                  </div>
+                  
+                  {/* Vista previa del fondo */}
+                  <div className="mt-2 p-2 bg-slate-700/50 rounded">
+                    <div className="text-xs text-slate-400 mb-1">Vista previa:</div>
+                    <div 
+                      className="text-sm p-2 rounded"
+                      style={{
+                        backgroundColor: globalBackgroundColor === 'transparent' ? 'transparent' : globalBackgroundColor,
+                        color: globalColor,
+                        fontFamily: globalFontFamily
+                      }}
+                    >
+                      Texto de ejemplo
+                    </div>
                   </div>
                 </div>
                 
@@ -713,6 +1364,170 @@ export default function FilmoraEditor() {
                     </button>
                   </div>
                   <p className="text-xs text-slate-400 mt-1">Distancia desde el borde inferior del video</p>
+                </div>
+                
+                {/* Configuración de Borde eliminada por solicitud */}
+
+                {/* Opciones de Edición de Texto */}
+                <div className="mb-4">
+                  <h4 className="text-sm font-medium text-white mb-3">Edición de Texto</h4>
+                  
+                  {/* Estilo de fuente */}
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-2">Peso de fuente</label>
+                      <select
+                        value={globalFontWeight}
+                        onChange={(e) => setGlobalFontWeight(e.target.value as 'normal' | 'bold')}
+                        className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm"
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="bold">Negrita</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-2">Estilo</label>
+                      <select
+                        value={globalFontStyle}
+                        onChange={(e) => setGlobalFontStyle(e.target.value as 'normal' | 'italic')}
+                        className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm"
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="italic">Cursiva</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Decoración y alineación */}
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-2">Decoración</label>
+                      <select
+                        value={globalTextDecoration}
+                        onChange={(e) => setGlobalTextDecoration(e.target.value as 'none' | 'underline')}
+                        className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm"
+                      >
+                        <option value="none">Ninguna</option>
+                        <option value="underline">Subrayado</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-2">Alineación</label>
+                      <select
+                        value={globalTextAlign}
+                        onChange={(e) => setGlobalTextAlign(e.target.value as 'left' | 'center' | 'right' | 'justify')}
+                        className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm"
+                      >
+                        <option value="left">Izquierda</option>
+                        <option value="center">Centro</option>
+                        <option value="right">Derecha</option>
+                        <option value="justify">Justificado</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Espaciado */}
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-2">Interlineado: {globalLineHeight}</label>
+                      <input
+                        type="range"
+                        min="0.8"
+                        max="2.5"
+                        step="0.1"
+                        value={globalLineHeight}
+                        onChange={(e) => setGlobalLineHeight(Number(e.target.value))}
+                        className="w-full"
+                      />
+                      <div className="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>0.8</span>
+                        <span>2.5</span>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-2">Espaciado entre letras: {globalLetterSpacing}px</label>
+                      <input
+                        type="range"
+                        min="-2"
+                        max="10"
+                        step="0.5"
+                        value={globalLetterSpacing}
+                        onChange={(e) => setGlobalLetterSpacing(Number(e.target.value))}
+                        className="w-full"
+                      />
+                      <div className="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>-2px</span>
+                        <span>10px</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Espaciado entre palabras */}
+                  <div className="mb-4">
+                    <label className="block text-xs text-slate-300 mb-2">Espaciado entre palabras: {globalWordSpacing}px</label>
+                    <input
+                      type="range"
+                      min="-5"
+                      max="20"
+                      step="1"
+                      value={globalWordSpacing}
+                      onChange={(e) => {
+                        const newValue = Number(e.target.value);
+                        setGlobalWordSpacing(newValue);
+                        updateAllSubtitlesWordSpacing(newValue);
+                      }}
+                      className="w-full"
+                    />
+                    <div className="flex justify-between text-xs text-slate-400 mt-1">
+                      <span>-5px</span>
+                      <span>20px</span>
+                    </div>
+                  </div>
+
+                  {/* Borde negro */}
+                  <div className="mb-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <input
+                        type="checkbox"
+                        id="blackBorderEnabled"
+                        checked={globalBlackBorderEnabled}
+                        onChange={(e) => setGlobalBlackBorderEnabled(e.target.checked)}
+                        className="w-4 h-4 text-blue-600 bg-slate-700 border-slate-600 rounded focus:ring-blue-500"
+                      />
+                      <label htmlFor="blackBorderEnabled" className="text-sm text-slate-300">
+                        Borde negro externo (no se come al crecer)
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Vista previa del texto */}
+                  <div className="p-3 bg-slate-700/50 rounded-lg">
+                    <div className="text-xs text-slate-400 mb-2">Vista previa del texto:</div>
+                    <div 
+                      className="text-lg"
+                      style={{
+                        color: globalColor,
+                        fontFamily: globalFontFamily,
+                        fontWeight: globalFontWeight,
+                        fontStyle: globalFontStyle,
+                        textDecoration: globalTextDecoration,
+                        textAlign: globalTextAlign,
+                        lineHeight: globalLineHeight,
+                        letterSpacing: `${globalLetterSpacing}px`,
+                        wordSpacing: `${globalWordSpacing}px`,
+                        WebkitTextStroke: globalBorderEnabled ? `${globalBorderSize}px ${globalBorderColor}` : 'none',
+                        // Borde negro externo con text-shadow
+                        textShadow: globalBlackBorderEnabled ? 
+                          `0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000` : 
+                          'none'
+                      }}
+                    >
+                      Texto de ejemplo con todos los estilos aplicados
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -846,21 +1661,21 @@ export default function FilmoraEditor() {
         />
       </div>
 
-      {/* Subtitle Generator Modal */}
-      {showSubtitleGenerator && (
-        <SubtitleGenerator
-          videoFile={videoFile}
-          videoElement={videoRef.current}
-          videoPath={videoFilePath}
-          onSubtitlesGenerated={(newSubtitles) => {
-            setSubtitles([...subtitles, ...newSubtitles])
-          }}
-          onClose={() => setShowSubtitleGenerator(false)}
-        />
-      )}
+        {/* Subtitle Generator Modal */}
+        {showSubtitleGenerator && (
+          <SubtitleGenerator
+            videoFile={videoFile}
+            videoElement={videoRef.current}
+            videoPath={videoFilePath}
+            onSubtitlesGenerated={(newSubtitles) => {
+              setSubtitles(prevSubtitles => [...prevSubtitles, ...newSubtitles])
+            }}
+            onClose={() => setShowSubtitleGenerator(false)}
+          />
+        )}
 
-      {/* Export Modal */}
-      {showExportModal && (
+        {/* Export Modal */}
+        {showExportModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-slate-800 rounded-xl p-6 max-w-md w-full mx-4 border border-slate-700">
             <h2 className="text-xl font-bold text-white mb-4">Exportar Video con Subtítulos</h2>
@@ -932,14 +1747,95 @@ export default function FilmoraEditor() {
                     Cancelar
                   </button>
                   <button
-                    onClick={() => {
+                    onClick={async () => {
+                      if (!videoFilePath || subtitles.length === 0) {
+                        alert('Necesitas un video y al menos un subtítulo para exportar')
+                        return
+                      }
+
                       setExporting(true)
-                      // TODO: Implementar exportación
-                      alert(`Exportando en calidad ${exportQuality}...`)
-                      setTimeout(() => {
+                      try {
+                        // Obtener tamaño real del video en la vista previa
+                        let previewWidth = 960;
+                        let previewHeight = 540;
+                        if (videoRef.current) {
+                          const video = videoRef.current;
+                          previewWidth = video.clientWidth || video.offsetWidth || video.videoWidth || 960;
+                          previewHeight = video.clientHeight || video.offsetHeight || video.videoHeight || 540;
+                          console.log(`📐 Tamaño de vista previa: ${previewWidth}x${previewHeight}`);
+                        }
+
+                        // Preparar datos para exportación - Incluir words para karaoke si existe
+                        const exportData = {
+                          videoPath: videoFilePath,
+                          subtitles: subtitles.map(sub => ({
+                            id: sub.id,
+                            start: sub.start,
+                            end: sub.end,
+                            text: sub.text,
+                            words: sub.words // Incluir palabras para efecto karaoke
+                          })),
+                          quality: exportQuality,
+                          brightness: brightness,
+                          contrast: contrast,
+                          saturation: saturation,
+                          // Colores para karaoke
+                          subtitleColor: globalColor,
+                          karaokeColor: globalKaraokeColor,
+                          backgroundColor: globalBackgroundColor,
+                          fontSize: globalFontSize,
+                          fontFamily: globalFontFamily,
+                          positionY: globalPositionY, // Posición Y para coincidir con vista previa
+                          previewWidth: previewWidth, // Ancho del contenedor de vista previa
+                          previewHeight: previewHeight // Alto del contenedor de vista previa
+                        }
+
+                        console.log('📤 Exportando video...', exportData)
+
+                        // Llamar al backend para exportar
+                        const response = await axios.post(`${API_URL}/api/download/export`, exportData, {
+                          headers: {
+                            'Content-Type': 'application/json'
+                          }
+                        })
+
+                        if (response.data.success) {
+                          // Descargar el archivo
+                          const downloadUrl = `${API_URL}${response.data.downloadUrl}`
+                          console.log('📥 Descargando desde:', downloadUrl)
+                          console.log('📊 Info:', response.data)
+                          
+                          // Abrir en nueva pestaña y forzar descarga
+                          // Esto funciona mejor con archivos grandes
+                          const link = document.createElement('a')
+                          link.href = downloadUrl
+                          link.download = response.data.filename || 'video_exportado.mp4'
+                          link.target = '_blank'
+                          link.style.display = 'none'
+                          document.body.appendChild(link)
+                          link.click()
+                          
+                          // Esperar un poco antes de remover
+                          setTimeout(() => {
+                            document.body.removeChild(link)
+                          }, 100)
+
+                          alert(`✅ Video exportado exitosamente!\n\nTamaño: ${response.data.sizeMB} MB\nDuración: ${Math.round(response.data.duration || 0)}s\n\nEl archivo se está descargando...`)
+                          setShowExportModal(false)
+                        } else {
+                          throw new Error(response.data.message || 'Error al exportar')
+                        }
+                      } catch (error: any) {
+                        console.error('❌ Error exportando:', error)
+                        console.error('Respuesta completa:', error.response?.data)
+                        
+                        const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Error desconocido al exportar'
+                        const errorDetails = error.response?.data?.details ? `\n\nDetalles:\n${error.response.data.details}` : ''
+                        
+                        alert(`❌ Error al exportar video:\n\n${errorMessage}${errorDetails}\n\nRevisa la consola del backend para más detalles.`)
+                      } finally {
                         setExporting(false)
-                        setShowExportModal(false)
-                      }, 2000)
+                      }
                     }}
                     className="flex-1 py-2 px-4 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2"
                   >
@@ -952,11 +1848,20 @@ export default function FilmoraEditor() {
               <div className="text-center py-8">
                 <div className="animate-spin w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full mx-auto mb-4"></div>
                 <p className="text-white font-medium">Exportando video...</p>
-                <p className="text-sm text-slate-400 mt-2">Esto puede tomar unos minutos</p>
+                <p className="text-sm text-slate-400 mt-2">
+                  Procesando video con subtítulos y ajustes...
+                  <br />
+                  Esto puede tomar unos minutos dependiendo del tamaño
+                </p>
+                <p className="text-xs text-slate-500 mt-3">
+                  💡 El video se descargará automáticamente cuando esté listo
+                </p>
               </div>
             )}
           </div>
         </div>
+        )}
+        </>
       )}
     </div>
   )

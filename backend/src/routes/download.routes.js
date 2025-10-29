@@ -7,8 +7,133 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import config from '../config/config.js';
+import ffmpegService from '../services/ffmpeg.service.js';
 
 const router = express.Router();
+
+/**
+ * POST /api/download/export
+ * Exporta video con subtítulos quemados
+ */
+router.post('/export', async (req, res) => {
+  try {
+    console.log('🔍 DEBUG - req.body completo:', JSON.stringify(req.body, null, 2));
+    console.log('🔍 DEBUG - Keys en req.body:', Object.keys(req.body));
+    
+    const { 
+      videoPath, 
+      subtitles, 
+      quality = 'high', 
+      brightness, 
+      contrast, 
+      saturation,
+            subtitleColor = '#FFFFFF',
+            karaokeColor = '#FFD700',
+            backgroundColor = 'rgba(0, 0, 0, 0.5)',
+            fontSize = 24,
+            fontFamily = 'Arial',
+            positionY = 20,
+            previewWidth,
+            previewHeight,
+            borderEnabled = false,
+            borderColor = '#000000',
+            borderSize = 2
+    } = req.body;
+    
+    console.log('🔍 DEBUG - Valores extraídos:', {
+      subtitleColor,
+      karaokeColor,
+      backgroundColor,
+      fontSize,
+      fontFamily,
+      borderEnabled,
+      borderColor,
+      borderSize
+    });
+
+    if (!videoPath) {
+      return res.status(400).json({
+        error: true,
+        message: 'videoPath es requerido'
+      });
+    }
+
+    if (!subtitles || !Array.isArray(subtitles) || subtitles.length === 0) {
+      return res.status(400).json({
+        error: true,
+        message: 'subtitles es requerido y debe ser un array no vacío'
+      });
+    }
+
+    // Verificar que el video existe
+    if (!fs.existsSync(videoPath)) {
+      return res.status(404).json({
+        error: true,
+        message: 'Video no encontrado en la ruta especificada'
+      });
+    }
+
+    console.log(`📤 Exportando video: ${videoPath}`);
+    console.log(`📝 Subtítulos: ${subtitles.length}`);
+    console.log(`🎬 Calidad: ${quality}`);
+
+    // Extraer projectId del videoPath si es posible
+    const pathParts = videoPath.split(/[/\\]/);
+    const filename = pathParts[pathParts.length - 1];
+    // Remover extensión del nombre del archivo para obtener el projectId
+    const projectId = filename.replace(/\.[^/.]+$/, ''); // Elimina la extensión (.mp4, .mov, etc.)
+    
+    console.log(`📋 ProjectId extraído: ${projectId}`);
+
+    console.log(`📊 Datos recibidos:`, {
+      videoPath,
+      subtitlesCount: subtitles.length,
+      quality,
+      brightness,
+      contrast,
+      saturation,
+      subtitleColor,
+      karaokeColor,
+      backgroundColor,
+      fontSize,
+      fontFamily,
+      firstSubtitle: subtitles[0]
+    });
+
+          const result = await ffmpegService.exportVideoWithSubtitles(videoPath, subtitles, {
+            projectId,
+            quality,
+            brightness,
+            contrast,
+            saturation,
+            subtitleColor,
+            karaokeColor,
+            backgroundColor,
+            fontSize,
+            fontFamily,
+            positionY,
+            previewWidth,
+            previewHeight,
+            borderEnabled,
+            borderColor,
+            borderSize
+          });
+
+    res.json({
+      success: true,
+      ...result,
+      message: 'Video exportado exitosamente'
+    });
+  } catch (error) {
+    console.error('❌ Error exportando video:', error);
+    console.error('Stack trace:', error.stack);
+    res.status(500).json({
+      error: true,
+      message: error.message || 'Error exportando video',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
+  }
+});
 
 /**
  * GET /api/download/:projectId/:filename

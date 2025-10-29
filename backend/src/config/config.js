@@ -35,7 +35,8 @@ const config = {
     uploadDir: path.resolve(process.env.UPLOAD_DIR || './uploads'),
     outputDir: path.resolve(process.env.OUTPUT_DIR || './outputs'),
     tempDir: path.resolve(process.env.TEMP_DIR || './temp'),
-    allowedFormats: ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv']
+    allowedFormats: ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv'],
+    projectsDir: path.resolve(process.env.PROJECTS_DIR || './projects')
   },
 
   // FFmpeg Configuration

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { X, Type, Palette, AlignLeft, AlignCenter, AlignRight } from 'lucide-react'
 
 interface Subtitle {
@@ -34,6 +34,19 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
   const [start, setStart] = useState(subtitle.start)
   const [end, setEnd] = useState(subtitle.end)
 
+  // Sincronizar estado interno cuando cambia el prop subtitle
+  // Solo sincronizar si el ID cambia (cuando se selecciona otro subtítulo)
+  useEffect(() => {
+    setText(subtitle.text)
+    setFontSize(subtitle.style.fontSize)
+    setColor(subtitle.style.color)
+    setBgColor(subtitle.style.backgroundColor)
+    setFontFamily(subtitle.style.fontFamily)
+    setPosition(subtitle.style.position)
+    setStart(subtitle.start)
+    setEnd(subtitle.end)
+  }, [subtitle.id]) // Solo cuando cambia el ID, no cuando cambian los valores
+
   const handleSave = () => {
     onUpdate({
       text,
@@ -48,6 +61,29 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
       }
     })
   }
+
+  // Guardar automáticamente después de un pequeño delay para evitar múltiples actualizaciones
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  
+  const handleChangeWithSave = () => {
+    // Cancelar el timeout anterior si existe
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current)
+    }
+    // Guardar después de 300ms de inactividad
+    saveTimeoutRef.current = setTimeout(() => {
+      handleSave()
+    }, 300)
+  }
+
+  // Limpiar timeout al desmontar
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current)
+      }
+    }
+  }, [])
 
   const fonts = [
     'Arial',
@@ -83,7 +119,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
           value={text}
           onChange={(e) => {
             setText(e.target.value)
-            handleSave()
+            handleChangeWithSave()
           }}
           className="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-blue-500 resize-none"
           rows={3}
@@ -101,8 +137,9 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
               type="number"
               value={start.toFixed(2)}
               onChange={(e) => {
-                setStart(parseFloat(e.target.value))
-                handleSave()
+                const value = parseFloat(e.target.value)
+                setStart(value)
+                handleChangeWithSave()
               }}
               step="0.1"
               className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-blue-500"
@@ -114,8 +151,9 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
               type="number"
               value={end.toFixed(2)}
               onChange={(e) => {
-                setEnd(parseFloat(e.target.value))
-                handleSave()
+                const value = parseFloat(e.target.value)
+                setEnd(value)
+                handleChangeWithSave()
               }}
               step="0.1"
               className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-blue-500"
@@ -131,7 +169,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
           value={fontFamily}
           onChange={(e) => {
             setFontFamily(e.target.value)
-            handleSave()
+            handleChangeWithSave()
           }}
           className="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-blue-500"
         >
@@ -155,7 +193,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
           value={fontSize}
           onChange={(e) => {
             setFontSize(parseInt(e.target.value))
-            handleSave()
+            handleChangeWithSave()
           }}
           className="w-full"
         />
@@ -180,7 +218,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
                 value={color}
                 onChange={(e) => {
                   setColor(e.target.value)
-                  handleSave()
+                  handleChangeWithSave()
                 }}
                 className="w-12 h-10 rounded cursor-pointer"
               />
@@ -189,7 +227,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
                 value={color}
                 onChange={(e) => {
                   setColor(e.target.value)
-                  handleSave()
+                  handleChangeWithSave()
                 }}
                 className="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500"
               />
@@ -203,7 +241,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
                 value={bgColor.replace('rgba(0, 0, 0, 0.5)', '#000000')}
                 onChange={(e) => {
                   setBgColor(`${e.target.value}80`)
-                  handleSave()
+                  handleChangeWithSave()
                 }}
                 className="w-12 h-10 rounded cursor-pointer"
               />
@@ -222,7 +260,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
           <button
             onClick={() => {
               setPosition('top')
-              handleSave()
+              handleSave() // Guardar inmediatamente cuando se hace clic
             }}
             className={`flex-1 p-2 rounded flex items-center justify-center gap-2 transition-colors ${
               position === 'top'
@@ -236,7 +274,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
           <button
             onClick={() => {
               setPosition('center')
-              handleSave()
+              handleSave() // Guardar inmediatamente cuando se hace clic
             }}
             className={`flex-1 p-2 rounded flex items-center justify-center gap-2 transition-colors ${
               position === 'center'
@@ -250,7 +288,7 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
           <button
             onClick={() => {
               setPosition('bottom')
-              handleSave()
+              handleSave() // Guardar inmediatamente cuando se hace clic
             }}
             className={`flex-1 p-2 rounded flex items-center justify-center gap-2 transition-colors ${
               position === 'bottom'
@@ -291,7 +329,10 @@ export default function SubtitleEditor({ subtitle, onUpdate, onDelete, onClose }
           Eliminar
         </button>
         <button
-          onClick={onClose}
+          onClick={() => {
+            handleSave() // Guardar inmediatamente al hacer clic
+            onClose()
+          }}
           className="flex-1 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
         >
           Guardar

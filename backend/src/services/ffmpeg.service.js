@@ -334,6 +334,350 @@ class FFmpegService {
       throw error;
     }
   }
+
+  /**
+   * Exporta video con subtítulos usando ASS para karaoke y bordes redondeados
+   * @param {string} videoPath - Ruta al video
+   * @param {Array} subtitles - Array de subtítulos con palabras y timing
+   * @param {Object} options - Opciones de exportación (calidad, colores, fuente, etc.)
+   * @returns {Promise<Object>} Resultado con ruta del video exportado
+   */
+  async exportVideoWithSubtitles(videoPath, subtitles, options = {}) {
+    try {
+      const {
+        projectId = uuidv4(),
+        quality = 'high',
+        brightness,
+        contrast,
+        saturation,
+        subtitleColor = '#FFFFFF',
+        karaokeColor = '#FFD700',
+        backgroundColor = 'rgba(0, 0, 0, 0.5)',
+        fontSize = 24,
+        fontFamily = 'Arial',
+        positionY = 20,
+        previewWidth,
+        previewHeight
+      } = options;
+
+      console.log(`📤 Exportando video: ${videoPath}`);
+      console.log(`📝 Subtítulos: ${subtitles?.length || 0}`);
+
+      // Normalizar subtítulos
+      const normalizedSubtitles = (subtitles || []).map((sub, idx) => ({
+        id: sub.id || idx,
+        start: parseFloat(sub.start) || 0,
+        end: parseFloat(sub.end) || 0,
+        text: String(sub.text || ''),
+        words: sub.words || []
+      }));
+
+      // Verificar si hay subtítulos con karaoke
+      const hasKaraoke = normalizedSubtitles.some(sub => sub.words && sub.words.length > 0);
+
+      // Crear directorio temporal si no existe
+      const tempDir = config.upload.tempDir;
+      if (!fs.existsSync(tempDir)) {
+        fs.mkdirSync(tempDir, { recursive: true });
+      }
+
+      // Obtener información del video para calcular tamaño proporcional ANTES de generar ASS
+      let videoInfo = null;
+      try {
+        videoInfo = await this.getVideoInfo(videoPath);
+        console.log(`📹 Resolución del video: ${videoInfo.video?.width}x${videoInfo.video?.height}`);
+      } catch (error) {
+        console.warn('⚠️ No se pudo obtener información del video, usando valores por defecto:', error.message);
+      }
+
+      // Obtener dimensiones del video REAL (sin escalar)
+      const videoWidth = videoInfo?.video?.width || 1920;
+      const videoHeight = videoInfo?.video?.height || 1080;
+      
+      // Las dimensiones del preview son el tamaño del contenedor donde se muestra el video escalado
+      const actualPreviewWidth = previewWidth || 960;
+      const actualPreviewHeight = previewHeight || 540;
+      
+      // Calcular cómo el video se escala en la vista previa para mantener la proporción
+      // El video usa maxWidth: 100% y maxHeight: auto, así que se escala para que quepa
+      const videoAspectRatio = videoWidth / videoHeight;
+      const previewAspectRatio = actualPreviewWidth / actualPreviewHeight;
+      
+      // Las dimensiones del preview pueden ser del contenedor o del video renderizado
+      // Si coinciden con el aspect ratio del video, son las dimensiones renderizadas
+      // Si no, son las dimensiones del contenedor y necesitamos calcular las renderizadas
+      let renderedVideoWidth, renderedVideoHeight;
+      const previewRatioMatch = Math.abs((actualPreviewWidth / actualPreviewHeight) - videoAspectRatio) < 0.01;
+      
+      if (previewRatioMatch) {
+        // Las dimensiones ya coinciden con el aspect ratio del video, son las renderizadas
+        renderedVideoWidth = actualPreviewWidth;
+        renderedVideoHeight = actualPreviewHeight;
+      } else {
+        // Son las dimensiones del contenedor, calcular las dimensiones renderizadas
+        if (videoAspectRatio > previewAspectRatio) {
+          // Video es más ancho: se escala por el ancho disponible
+          renderedVideoWidth = actualPreviewWidth;
+          renderedVideoHeight = actualPreviewWidth / videoAspectRatio;
+        } else {
+          // Video es más alto: se escala por la altura disponible  
+          renderedVideoHeight = actualPreviewHeight;
+          renderedVideoWidth = actualPreviewHeight * videoAspectRatio;
+        }
+      }
+      
+      // ENFOQUE SIMPLIFICADO: ASS con ScaledBorderAndShadow escala automáticamente
+      // Solo necesitamos convertir de preview a base ASS (1080px altura)
+      const assBaseHeight = 1080;
+      const previewToASSFactor = assBaseHeight / renderedVideoHeight;
+      
+      // Reducir mucho el tamaño - factor 0.4 para que quede más pequeño
+      const assScaledFontSize = Math.max(10, Math.round(fontSize * previewToASSFactor * 0.4));
+      const scaledPositionY = Math.round(positionY * previewToASSFactor * 0.4);
+      const assScaleFactor = previewToASSFactor * 0.4;
+      
+      console.log(`📐 Video: ${videoWidth}x${videoHeight}, Preview: ${renderedVideoWidth.toFixed(0)}x${renderedVideoHeight.toFixed(0)}`);
+      console.log(`📊 Factor: ${previewToASSFactor.toFixed(3)}x → reducido a 0.4x`);
+      console.log(`📝 FontSize: ${fontSize}px → ${assScaledFontSize}px`);
+      console.log(`📍 PositionY: ${positionY}px → ${scaledPositionY}px`);
+
+      // Generar archivo ASS
+      // Calcular padding escalado proporcional al fontSize
+      // En el preview: padding vertical 8px, fontSize original
+      // Mantener la misma proporción en ASS
+      const paddingRatio = 8 / (fontSize || 24); // Ratio padding/fontSize del preview
+      const scaledPadding = Math.round(assScaledFontSize * paddingRatio);
+      
+      const subtitlePath = path.join(tempDir, `subtitles_${projectId}.ass`);
+      const subtitleContent = this.generateASS(
+        normalizedSubtitles,
+        subtitleColor,
+        karaokeColor,
+        backgroundColor,
+        assScaledFontSize,
+        fontFamily,
+        scaledPositionY,
+        scaledPadding,
+        videoWidth,
+        videoHeight,
+        actualPreviewWidth,
+        actualPreviewHeight
+      );
+
+      // Escribir archivo ASS
+      fs.writeFileSync(subtitlePath, subtitleContent, 'utf8');
+      console.log(`📝 Archivo de subtítulos creado: ${subtitlePath}`);
+
+      // Preparar ruta de salida
+      const outputDir = config.upload.outputDir;
+      if (!fs.existsSync(outputDir)) {
+        fs.mkdirSync(outputDir, { recursive: true });
+      }
+
+      let outputFilename = `export_${projectId}_${Date.now()}.mp4`;
+      let outputPath = path.join(outputDir, outputFilename);
+
+      // Acortar ruta si es muy larga (Windows)
+      if (outputPath.length > 260) {
+        const shortId = projectId.substring(0, 8);
+        outputFilename = `exp_${shortId}.mp4`;
+        outputPath = path.join(outputDir, outputFilename);
+      }
+
+      console.log(`🎬 Exportando video con calidad ${quality}...`);
+
+      // positionY ya fue escalado arriba
+
+      // Construir filtros de video
+      const videoFilters = [];
+
+      // Aplicar ajustes de video si existen - usar los mismos valores que en la vista previa
+      if (brightness !== undefined && brightness !== 100) {
+        videoFilters.push(`eq=brightness=${(brightness / 100).toFixed(2)}`);
+      }
+      if (contrast !== undefined && contrast !== 100) {
+        videoFilters.push(`eq=contrast=${(contrast / 100).toFixed(2)}`);
+      }
+      if (saturation !== undefined && saturation !== 100) {
+        videoFilters.push(`eq=saturation=${(saturation / 100).toFixed(2)}`);
+      }
+
+      // Combinar filtros de video con el filtro de subtítulos ASS
+      let finalFilter = '';
+      if (videoFilters.length > 0) {
+        finalFilter = videoFilters.join(',');
+      }
+
+      // Agregar filtro de subtítulos ASS
+      const escapedSubtitlePath = subtitlePath.replace(/\\/g, '/').replace(/:/g, '\\:');
+      const subtitlesFilter = `subtitles='${escapedSubtitlePath}':force_style='MarginV=${scaledPositionY}'`;
+
+      if (finalFilter) {
+        finalFilter = `${finalFilter},${subtitlesFilter}`;
+      } else {
+        finalFilter = subtitlesFilter;
+      }
+
+      console.log(`🎬 Usando filtro ASS (subtitles) para renderizar con karaoke y bordes redondeados`);
+      console.log(`📍 PositionY escalado: ${positionY}px → ${scaledPositionY}px desde abajo`);
+
+      // Configurar calidad
+      const qualitySettings = {
+        low: { videoBitrate: '1000k', resolution: '854x480' },
+        medium: { videoBitrate: '2500k', resolution: '1280x720' },
+        high: { videoBitrate: '5000k', resolution: null }
+      };
+      const settings = qualitySettings[quality] || qualitySettings.high;
+
+      // Ejecutar FFmpeg
+      return new Promise((resolve, reject) => {
+        const ffmpegCommand = ffmpeg(videoPath)
+          .videoFilters(finalFilter)
+          .videoCodec('libx264')
+          .audioCodec('aac');
+
+        if (settings.videoBitrate) {
+          ffmpegCommand.videoBitrate(settings.videoBitrate);
+        }
+        if (settings.resolution) {
+          ffmpegCommand.size(settings.resolution);
+        }
+
+        ffmpegCommand
+          .on('progress', (progress) => {
+            if (progress.percent) {
+              console.log(`📊 Progreso: ${Math.round(progress.percent)}%`);
+            }
+          })
+          .on('end', () => {
+            console.log('✅ Video exportado exitosamente');
+            resolve({
+              success: true,
+              outputPath,
+              filename: outputFilename,
+              downloadUrl: `/api/download/${projectId}/${outputFilename}`
+            });
+          })
+          .on('error', (err) => {
+            console.error('❌ Error en FFmpeg:', err);
+            reject(new Error(`Error exportando video: ${err.message}`));
+          })
+          .save(outputPath);
+      });
+    } catch (error) {
+      console.error('❌ Error exportando video:', error);
+      throw new Error(`Error exportando video: ${error.message}`);
+    }
+  }
+
+  /**
+   * Convierte color hexadecimal a ASS (BGR sin alpha)
+   */
+  hexToASSColor(hex) {
+    const hexColor = hex.replace('#', '');
+    const r = parseInt(hexColor.substring(0, 2), 16);
+    const g = parseInt(hexColor.substring(2, 4), 16);
+    const b = parseInt(hexColor.substring(4, 6), 16);
+    // ASS usa formato BGR
+    return `&H${b.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${r.toString(16).padStart(2, '0')}&`;
+  }
+
+  /**
+   * Convierte color rgba a ASS (BGR con alpha)
+   */
+  rgbaToASSColor(rgba) {
+    const match = rgba.match(/rgba?\(([^)]+)\)/);
+    if (!match) {
+      if (rgba.startsWith('#')) {
+        return this.hexToASSColor(rgba);
+      }
+      return '&H80000000&'; // Negro semi-transparente por defecto
+    }
+
+    const values = match[1].split(/[,\s]+/).map(v => parseFloat(v.trim()));
+    const r = Math.round(values[0] || 0);
+    const g = Math.round(values[1] || 0);
+    const b = Math.round(values[2] || 0);
+    const alpha = (values[3] !== undefined ? values[3] : 1) * 255;
+    const alphaInverted = 255 - Math.round(alpha);
+
+    return `&H${b.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${r.toString(16).padStart(2, '0')}${alphaInverted.toString(16).padStart(2, '0')}&`;
+  }
+
+  /**
+   * Genera contenido ASS con efecto karaoke
+   */
+  generateASS(subtitles, subtitleColor = '#FFFFFF', karaokeColor = '#FFD700', backgroundColor = 'rgba(0, 0, 0, 0.5)', fontSize = 24, fontFamily = 'Arial', scaledPositionY = 20, scaledPadding = 8, videoWidth = 1920, videoHeight = 1080, previewWidth = 960, previewHeight = 540) {
+    try {
+      const assColor = this.hexToASSColor(subtitleColor);
+      const assKaraokeColor = this.hexToASSColor(karaokeColor);
+      const assBackgroundColor = this.rgbaToASSColor(backgroundColor);
+      const cleanFontFamily = fontFamily.replace(/['"]/g, '').trim() || 'Arial';
+
+      // BorderStyle 3 = caja opaca con fondo (sin borde negro)
+      // Outline = 0 (sin borde), Shadow = 0 (sin sombra)
+      // ScaledBorderAndShadow: yes - ASS escala automáticamente basándose en la resolución del video
+      let assContent = `[Script Info]
+Title: Subtítulos con Karaoke
+ScriptType: v4.00+
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,${cleanFontFamily},${fontSize},${assKaraokeColor},${assColor},${assColor},${assBackgroundColor},0,0,0,0,100,100,0,0,3,0,0,2,10,10,${scaledPositionY},1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+
+      // Generar eventos de subtítulos con karaoke
+      subtitles.forEach((sub) => {
+        const startTime = this.formatASSTime(sub.start);
+        const endTime = this.formatASSTime(sub.end);
+
+        if (sub.words && Array.isArray(sub.words) && sub.words.length > 0) {
+          let dialogueText = `{\\2c${assColor}}`;
+          sub.words.forEach((word, idx) => {
+            const wordStart = word.start !== undefined ? word.start : sub.start;
+            const wordEnd = word.end !== undefined ? word.end : (idx < sub.words.length - 1 ? sub.words[idx + 1].start : sub.end);
+            const duration = (wordEnd - wordStart) * 100;
+            const wordStartTime = this.formatASSTime(wordStart);
+            const wordEndTime = this.formatASSTime(wordEnd);
+            
+            // EFECTO OPUS CLIP: Las letras crecen mientras cambian de color
+            // \t() anima entre dos estados
+            // \fscx y \fscy escalan horizontal y verticalmente (100 = tamaño normal, 120 = crece 20%)
+            // \2c cambia el color secundario (el color que se muestra durante karaoke)
+            const wordDuration = (wordEnd - wordStart) * 1000; // en centésimas
+            dialogueText += `{\\k${Math.round(duration)}\\t(${Math.round(duration * 0)},${Math.round(duration)},\\fscx120\\fscy120\\2c${assKaraokeColor})}${word.word}`;
+            if (idx < sub.words.length - 1) {
+              dialogueText += ` {\\2c${assColor}\\fscx100\\fscy100}`;
+            }
+          });
+          assContent += `Dialogue: 0,${startTime},${endTime},Default,,0,0,0,,${dialogueText}\n`;
+        } else {
+          const cleanText = String(sub.text || '').replace(/\r\n/g, '\\N').replace(/\r/g, '\\N').replace(/\n/g, '\\N');
+          assContent += `Dialogue: 0,${startTime},${endTime},Default,,0,0,0,,${cleanText}\n`;
+        }
+      });
+
+      return assContent;
+    } catch (error) {
+      console.error('❌ Error generando ASS:', error);
+      throw new Error(`Error generando formato ASS: ${error.message}`);
+    }
+  }
+
+  /**
+   * Formatea tiempo para ASS (HH:MM:SS.CC)
+   */
+  formatASSTime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    const centiseconds = Math.floor((seconds % 1) * 100);
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${centiseconds.toString().padStart(2, '0')}`;
+  }
 }
 
 export default new FFmpegService();

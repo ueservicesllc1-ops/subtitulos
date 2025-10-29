@@ -1,0 +1,954 @@
+{
+  "id": "project_1761752451401",
+  "name": "huracan",
+  "videoPath": "E:\\videoeditor\\video-copilot-node\\backend\\uploads\\fe94f808-5805-4208-a1d2-304bf1c08b7c.mp4",
+  "videoFileName": "fe94f808-5805-4208-a1d2-304bf1c08b7c.mp4",
+  "videoUrl": null,
+  "subtitles": [
+    {
+      "id": 1,
+      "start": 0.32,
+      "end": 1.7650000000000001,
+      "text": "Tenemos muchos clientes de",
+      "words": [
+        {
+          "word": "Tenemos",
+          "start": 0.32,
+          "end": 0.68125
+        },
+        {
+          "word": "muchos",
+          "start": 0.68125,
+          "end": 1.0425
+        },
+        {
+          "word": "clientes",
+          "start": 1.0425,
+          "end": 1.40375
+        },
+        {
+          "word": "de",
+          "start": 1.40375,
+          "end": 1.7650000000000001
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 2,
+      "start": 1.7650000000000001,
+      "end": 3.21,
+      "text": "la zona oriental del",
+      "words": [
+        {
+          "word": "la",
+          "start": 1.7650000000000001,
+          "end": 2.12625
+        },
+        {
+          "word": "zona",
+          "start": 2.12625,
+          "end": 2.4875000000000003
+        },
+        {
+          "word": "oriental",
+          "start": 2.4875000000000003,
+          "end": 2.84875
+        },
+        {
+          "word": "del",
+          "start": 2.84875,
+          "end": 3.21
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 3,
+      "start": 3.21,
+      "end": 4.655,
+      "text": "país que vienen a",
+      "words": [
+        {
+          "word": "país",
+          "start": 3.21,
+          "end": 3.57125
+        },
+        {
+          "word": "que",
+          "start": 3.57125,
+          "end": 3.9325
+        },
+        {
+          "word": "vienen",
+          "start": 3.9325,
+          "end": 4.29375
+        },
+        {
+          "word": "a",
+          "start": 4.29375,
+          "end": 4.655
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 4,
+      "start": 4.655,
+      "end": 6.1000000000000005,
+      "text": "nuestras oficinas preocupados,",
+      "words": [
+        {
+          "word": "nuestras",
+          "start": 4.655,
+          "end": 5.136666666666667
+        },
+        {
+          "word": "oficinas",
+          "start": 5.136666666666667,
+          "end": 5.618333333333334
+        },
+        {
+          "word": "preocupados,",
+          "start": 5.618333333333334,
+          "end": 6.1000000000000005
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 5,
+      "start": 6.24,
+      "end": 7.300000000000001,
+      "text": "preguntándonos por los envíos,",
+      "words": [
+        {
+          "word": "preguntándonos",
+          "start": 6.24,
+          "end": 6.505
+        },
+        {
+          "word": "por",
+          "start": 6.505,
+          "end": 6.7700000000000005
+        },
+        {
+          "word": "los",
+          "start": 6.7700000000000005,
+          "end": 7.035
+        },
+        {
+          "word": "envíos,",
+          "start": 7.035,
+          "end": 7.300000000000001
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 6,
+      "start": 7.300000000000001,
+      "end": 8.36,
+      "text": "ya que estas personas",
+      "words": [
+        {
+          "word": "ya",
+          "start": 7.300000000000001,
+          "end": 7.565
+        },
+        {
+          "word": "que",
+          "start": 7.565,
+          "end": 7.830000000000001
+        },
+        {
+          "word": "estas",
+          "start": 7.830000000000001,
+          "end": 8.095
+        },
+        {
+          "word": "personas",
+          "start": 8.095,
+          "end": 8.360000000000001
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 7,
+      "start": 8.36,
+      "end": 9.42,
+      "text": "ayudan regularmente a su",
+      "words": [
+        {
+          "word": "ayudan",
+          "start": 8.36,
+          "end": 8.625
+        },
+        {
+          "word": "regularmente",
+          "start": 8.625,
+          "end": 8.889999999999999
+        },
+        {
+          "word": "a",
+          "start": 8.889999999999999,
+          "end": 9.155
+        },
+        {
+          "word": "su",
+          "start": 9.155,
+          "end": 9.42
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 8,
+      "start": 9.42,
+      "end": 10.48,
+      "text": "familia.",
+      "words": [
+        {
+          "word": "familia.",
+          "start": 9.42,
+          "end": 10.48
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 9,
+      "start": 11.18,
+      "end": 12.653333333333332,
+      "text": "Pues pronto a envíos,",
+      "words": [
+        {
+          "word": "Pues",
+          "start": 11.18,
+          "end": 11.548333333333334
+        },
+        {
+          "word": "pronto",
+          "start": 11.548333333333334,
+          "end": 11.916666666666666
+        },
+        {
+          "word": "a",
+          "start": 11.916666666666666,
+          "end": 12.285
+        },
+        {
+          "word": "envíos,",
+          "start": 12.285,
+          "end": 12.653333333333332
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 10,
+      "start": 12.653333333333332,
+      "end": 14.126666666666667,
+      "text": "quiere informarles que a",
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 11,
+      "start": 14.126666666666667,
+      "end": 15.6,
+      "text": "partir de noviembre 1,",
+      "words": [
+        {
+          "word": "partir",
+          "start": 14.126666666666667,
+          "end": 14.495000000000001
+        },
+        {
+          "word": "de",
+          "start": 14.495000000000001,
+          "end": 14.863333333333333
+        },
+        {
+          "word": "noviembre",
+          "start": 14.863333333333333,
+          "end": 15.231666666666667
+        },
+        {
+          "word": "1,",
+          "start": 15.231666666666667,
+          "end": 15.6
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 12,
+      "start": 15.88,
+      "end": 16.906666666666666,
+      "text": "para las personas que",
+      "words": [
+        {
+          "word": "para",
+          "start": 15.88,
+          "end": 16.136666666666667
+        },
+        {
+          "word": "las",
+          "start": 16.136666666666667,
+          "end": 16.393333333333334
+        },
+        {
+          "word": "personas",
+          "start": 16.393333333333334,
+          "end": 16.650000000000002
+        },
+        {
+          "word": "que",
+          "start": 16.650000000000002,
+          "end": 16.906666666666666
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 13,
+      "start": 16.906666666666666,
+      "end": 17.933333333333334,
+      "text": "vivan de Camagüey a",
+      "words": [
+        {
+          "word": "vivan",
+          "start": 16.906666666666666,
+          "end": 17.163333333333334
+        },
+        {
+          "word": "de",
+          "start": 17.163333333333334,
+          "end": 17.419999999999998
+        },
+        {
+          "word": "Camagüey",
+          "start": 17.419999999999998,
+          "end": 17.676666666666666
+        },
+        {
+          "word": "a",
+          "start": 17.676666666666666,
+          "end": 17.933333333333334
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 14,
+      "start": 17.933333333333334,
+      "end": 18.96,
+      "text": "Guantánamo,",
+      "words": [
+        {
+          "word": "Guantánamo,",
+          "start": 17.933333333333334,
+          "end": 18.96
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 15,
+      "start": 19.18,
+      "end": 20.42,
+      "text": "estarán libres de aranceles",
+      "words": [
+        {
+          "word": "estarán",
+          "start": 19.18,
+          "end": 19.49
+        },
+        {
+          "word": "libres",
+          "start": 19.49,
+          "end": 19.8
+        },
+        {
+          "word": "de",
+          "start": 19.8,
+          "end": 20.11
+        },
+        {
+          "word": "aranceles",
+          "start": 20.11,
+          "end": 20.42
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 16,
+      "start": 20.42,
+      "end": 21.66,
+      "text": "aduanales para todos los",
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 17,
+      "start": 21.66,
+      "end": 22.900000000000002,
+      "text": "envíos duraderos.",
+      "words": [
+        {
+          "word": "envíos",
+          "start": 21.66,
+          "end": 22.28
+        },
+        {
+          "word": "duraderos.",
+          "start": 22.28,
+          "end": 22.900000000000002
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 18,
+      "start": 23.14,
+      "end": 24.175,
+      "text": "Aparte de todas las",
+      "words": [
+        {
+          "word": "Aparte",
+          "start": 23.14,
+          "end": 23.39875
+        },
+        {
+          "word": "de",
+          "start": 23.39875,
+          "end": 23.6575
+        },
+        {
+          "word": "todas",
+          "start": 23.6575,
+          "end": 23.91625
+        },
+        {
+          "word": "las",
+          "start": 23.91625,
+          "end": 24.175
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 19,
+      "start": 24.175,
+      "end": 25.21,
+      "text": "ofertas que tenemos vigentes",
+      "words": [
+        {
+          "word": "ofertas",
+          "start": 24.175,
+          "end": 24.43375
+        },
+        {
+          "word": "que",
+          "start": 24.43375,
+          "end": 24.692500000000003
+        },
+        {
+          "word": "tenemos",
+          "start": 24.692500000000003,
+          "end": 24.95125
+        },
+        {
+          "word": "vigentes",
+          "start": 24.95125,
+          "end": 25.21
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 20,
+      "start": 25.21,
+      "end": 26.245,
+      "text": "en este momento en",
+      "words": [
+        {
+          "word": "en",
+          "start": 25.21,
+          "end": 25.46875
+        },
+        {
+          "word": "este",
+          "start": 25.46875,
+          "end": 25.7275
+        },
+        {
+          "word": "momento",
+          "start": 25.7275,
+          "end": 25.986250000000002
+        },
+        {
+          "word": "en",
+          "start": 25.986250000000002,
+          "end": 26.245
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 21,
+      "start": 26.245,
+      "end": 27.28,
+      "text": "nuestra agencia,",
+      "words": [
+        {
+          "word": "nuestra",
+          "start": 26.245,
+          "end": 26.762500000000003
+        },
+        {
+          "word": "agencia,",
+          "start": 26.762500000000003,
+          "end": 27.28
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 22,
+      "start": 27.28,
+      "end": 28.484,
+      "text": "esta será una más",
+      "words": [
+        {
+          "word": "esta",
+          "start": 27.28,
+          "end": 27.581000000000003
+        },
+        {
+          "word": "será",
+          "start": 27.581000000000003,
+          "end": 27.882
+        },
+        {
+          "word": "una",
+          "start": 27.882,
+          "end": 28.183
+        },
+        {
+          "word": "más",
+          "start": 28.183,
+          "end": 28.484
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 23,
+      "start": 28.484,
+      "end": 29.688000000000002,
+      "text": "para estar de una",
+      "words": [
+        {
+          "word": "para",
+          "start": 28.484,
+          "end": 28.785000000000004
+        },
+        {
+          "word": "estar",
+          "start": 28.785000000000004,
+          "end": 29.086000000000002
+        },
+        {
+          "word": "de",
+          "start": 29.086000000000002,
+          "end": 29.387
+        },
+        {
+          "word": "una",
+          "start": 29.387,
+          "end": 29.688000000000002
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 24,
+      "start": 29.688000000000002,
+      "end": 30.892000000000003,
+      "text": "forma u otra colaborando",
+      "words": [
+        {
+          "word": "forma",
+          "start": 29.688000000000002,
+          "end": 29.989000000000004
+        },
+        {
+          "word": "u",
+          "start": 29.989000000000004,
+          "end": 30.290000000000003
+        },
+        {
+          "word": "otra",
+          "start": 30.290000000000003,
+          "end": 30.591
+        },
+        {
+          "word": "colaborando",
+          "start": 30.591,
+          "end": 30.892000000000003
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 25,
+      "start": 30.892000000000003,
+      "end": 32.096000000000004,
+      "text": "con todas las personas",
+      "words": [
+        {
+          "word": "con",
+          "start": 30.892000000000003,
+          "end": 31.193000000000005
+        },
+        {
+          "word": "todas",
+          "start": 31.193000000000005,
+          "end": 31.494000000000003
+        },
+        {
+          "word": "las",
+          "start": 31.494000000000003,
+          "end": 31.795
+        },
+        {
+          "word": "personas",
+          "start": 31.795,
+          "end": 32.096000000000004
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 26,
+      "start": 32.096000000000004,
+      "end": 33.300000000000004,
+      "text": "del oriente del país",
+      "words": [
+        {
+          "word": "del",
+          "start": 32.096000000000004,
+          "end": 32.397000000000006
+        },
+        {
+          "word": "oriente",
+          "start": 32.397000000000006,
+          "end": 32.69800000000001
+        },
+        {
+          "word": "del",
+          "start": 32.69800000000001,
+          "end": 32.999
+        },
+        {
+          "word": "país",
+          "start": 32.999,
+          "end": 33.300000000000004
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 27,
+      "start": 33.300000000000004,
+      "end": 34.74666666666667,
+      "text": "y apoyar a nuestros",
+      "words": [
+        {
+          "word": "y",
+          "start": 33.300000000000004,
+          "end": 33.66166666666667
+        },
+        {
+          "word": "apoyar",
+          "start": 33.66166666666667,
+          "end": 34.02333333333334
+        },
+        {
+          "word": "a",
+          "start": 34.02333333333334,
+          "end": 34.385000000000005
+        },
+        {
+          "word": "nuestros",
+          "start": 34.385000000000005,
+          "end": 34.74666666666667
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 28,
+      "start": 34.74666666666667,
+      "end": 36.193333333333335,
+      "text": "clientes desde nuestras oficinas",
+      "words": [
+        {
+          "word": "clientes",
+          "start": 34.74666666666667,
+          "end": 35.108333333333334
+        },
+        {
+          "word": "desde",
+          "start": 35.108333333333334,
+          "end": 35.47
+        },
+        {
+          "word": "nuestras",
+          "start": 35.47,
+          "end": 35.83166666666667
+        },
+        {
+          "word": "oficinas",
+          "start": 35.83166666666667,
+          "end": 36.193333333333335
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    },
+    {
+      "id": 29,
+      "start": 36.193333333333335,
+      "end": 37.64,
+      "text": "de New Jersey.",
+      "words": [
+        {
+          "word": "de",
+          "start": 36.193333333333335,
+          "end": 36.675555555555555
+        },
+        {
+          "word": "New",
+          "start": 36.675555555555555,
+          "end": 37.15777777777778
+        },
+        {
+          "word": "Jersey.",
+          "start": 37.15777777777778,
+          "end": 37.64
+        }
+      ],
+      "style": {
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "fontFamily": "Arial",
+        "backgroundColor": "rgba(0, 0, 0, 0.5)",
+        "position": "bottom"
+      }
+    }
+  ],
+  "metadata": {
+    "duration": 55.966009,
+    "currentTime": 0,
+    "volume": 1,
+    "zoom": 100,
+    "globalFontSize": 17,
+    "globalColor": "#FFFFFF",
+    "globalKaraokeColor": "#FFD700",
+    "globalFontFamily": "Helvetica Neue",
+    "globalBackgroundColor": "transparent",
+    "globalPosition": "bottom",
+    "globalPositionY": 20,
+    "globalBorderColor": "#000000",
+    "globalBorderSize": 2,
+    "globalBorderEnabled": false,
+    "globalBlackBorderEnabled": false,
+    "globalFontWeight": "normal",
+    "globalFontStyle": "normal",
+    "globalTextDecoration": "none",
+    "globalTextAlign": "center",
+    "globalLineHeight": 1.2,
+    "globalLetterSpacing": 0,
+    "globalWordSpacing": 0,
+    "brightness": 100,
+    "contrast": 100,
+    "saturation": 100,
+    "sharpness": 0
+  },
+  "settings": {
+    "exportQuality": "high"
+  },
+  "createdAt": "2025-10-29T15:40:51.401Z",
+  "updatedAt": "2025-10-29T18:46:33.422Z",
+  "version": "1.0.0"
+}

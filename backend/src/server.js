@@ -19,6 +19,7 @@ import advancedRoutes from './routes/advanced.routes.js';
 import copilotRoutes from './routes/copilot.routes.js';
 import modelsRoutes from './routes/models.routes.js';
 import whisperRoutes from './routes/whisper.routes.js';
+import projectsRoutes from './routes/projects.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -35,7 +36,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Crear directorios necesarios
-[config.upload.uploadDir, config.upload.outputDir, config.upload.tempDir].forEach(dir => {
+[config.upload.uploadDir, config.upload.outputDir, config.upload.tempDir, config.upload.projectsDir].forEach(dir => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
     console.log(`📁 Directorio creado: ${dir}`);
@@ -69,9 +70,11 @@ app.use('/api/advanced', advancedRoutes);
 app.use('/api/copilot', copilotRoutes);
 app.use('/api/models', modelsRoutes);
 app.use('/api/whisper', whisperRoutes);
+app.use('/api/projects', projectsRoutes);
 
-// Servir archivos estáticos (outputs)
+// Servir archivos estáticos (outputs y uploads)
 app.use('/outputs', express.static(config.upload.outputDir));
+app.use('/uploads', express.static(config.upload.uploadDir));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

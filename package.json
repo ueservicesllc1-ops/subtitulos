@@ -1,0 +1,28 @@
+{
+  "name": "video-copilot-node",
+  "version": "1.0.0",
+  "description": "Editor de video automático con IA usando GPT-4 y FFmpeg",
+  "scripts": {
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:backend": "cd backend && npm install",
+    "build:frontend": "cd frontend && npm run build",
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm start"
+  },
+  "keywords": [
+    "video",
+    "ai",
+    "openai",
+    "gpt-4",
+    "ffmpeg",
+    "video-editing",
+    "automation",
+    "nextjs",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+

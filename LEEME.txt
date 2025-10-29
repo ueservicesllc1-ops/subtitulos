@@ -1,0 +1,118 @@
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║         VIDEO EDITOR CON WHISPER - LISTO PARA USAR       ║
+║                 ¡TODO YA ESTÁ INSTALADO!                  ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+
+✅ Python instalado: Python 3.11.9
+✅ FFmpeg instalado
+✅ Whisper instalado y funcionando
+✅ Editor listo para usar
+
+
+┌───────────────────────────────────────────────────────────┐
+│  INICIAR EL EDITOR (Forma más fácil)                     │
+└───────────────────────────────────────────────────────────┘
+
+   Doble click en: START_EDITOR.bat
+
+   Esto iniciará todo automáticamente y abrirá el editor
+   en tu navegador: http://localhost:3000/editor
+
+
+┌───────────────────────────────────────────────────────────┐
+│  CÓMO USAR EL EDITOR                                      │
+└───────────────────────────────────────────────────────────┘
+
+   1. Click en "Abrir Video"
+      → Selecciona tu video desde tu disco duro
+      → El video se carga (NO se sube a internet)
+
+   2. Click en "Generar Subtítulos IA"
+      → Selecciona "Whisper Local"
+      → Elige modelo: "base" (recomendado)
+      → Elige idioma: Español
+      → Click "Generar"
+      → ¡Los subtítulos se crean automáticamente!
+
+   3. Editar subtítulos
+      → Click en cualquier subtítulo para editarlo
+      → Cambia: texto, fuente, tamaño, color, posición
+      → Vista previa en tiempo real
+
+   4. Exportar
+      → Click en "Exportar"
+      → Tu video con subtítulos está listo
+
+
+┌───────────────────────────────────────────────────────────┐
+│  CARACTERÍSTICAS                                          │
+└───────────────────────────────────────────────────────────┘
+
+   ✅ 100% GRATIS - Sin API keys, sin costos
+   ✅ 100% OFFLINE - Tus videos nunca salen de tu PC
+   ✅ MÁXIMA PRECISIÓN - Whisper genera subtítulos 95%+ precisos
+   ✅ MULTI-IDIOMA - 50+ idiomas soportados
+   ✅ EDITOR COMPLETO - Personaliza todo sobre los subtítulos
+   ✅ PRIVACIDAD TOTAL - Todo se procesa en tu computadora
+
+
+┌───────────────────────────────────────────────────────────┐
+│  MODELOS DE WHISPER DISPONIBLES                          │
+└───────────────────────────────────────────────────────────┘
+
+   tiny   - ~39 MB  | Muy rápido, precisión básica
+   base   - ~74 MB  | ⭐ RECOMENDADO - Balance perfecto
+   small  - ~244 MB | Alta calidad
+   medium - ~769 MB | Excelente precisión
+   large  - ~1550 MB| Máxima calidad profesional
+
+   La primera vez que uses cada modelo, se descargará
+   automáticamente. Después se guarda en tu PC.
+
+
+┌───────────────────────────────────────────────────────────┐
+│  SI ALGO NO FUNCIONA                                      │
+└───────────────────────────────────────────────────────────┘
+
+   Problema: El editor no abre
+   Solución: Ejecuta START_EDITOR.bat
+
+   Problema: No genera subtítulos
+   Solución: Asegúrate de seleccionar la ruta completa del video
+
+   Problema: Error "Cannot find module"
+   Solución: 
+     cd backend
+     npm install
+     cd ../frontend
+     npm install
+
+   Problema: Quiero reinstalar todo
+   Solución: Ejecuta INSTALAR_FACIL.bat
+
+
+┌───────────────────────────────────────────────────────────┐
+│  ARCHIVOS ÚTILES                                          │
+└───────────────────────────────────────────────────────────┘
+
+   START_EDITOR.bat          → Inicia el editor
+   INSTALAR_FACIL.bat        → Reinstala todo automáticamente
+   README_INICIO_RAPIDO.md   → Guía detallada
+   INSTALAR_WHISPER.md       → Info sobre Whisper
+   verificar_whisper.js      → Verifica instalación
+
+
+┌───────────────────────────────────────────────────────────┐
+│  ¡LISTO PARA EMPEZAR!                                     │
+└───────────────────────────────────────────────────────────┘
+
+   1. Doble click → START_EDITOR.bat
+   2. Carga tu video
+   3. Genera subtítulos gratis
+   4. Edita y personaliza
+   5. Exporta y disfruta
+
+   ¡TODO FUNCIONA Y ES GRATIS! 🎉
+

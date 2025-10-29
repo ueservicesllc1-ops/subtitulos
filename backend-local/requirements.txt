@@ -1,0 +1,4 @@
+# Whisper LOCAL - Sin costos
+openai-whisper
+torch
+

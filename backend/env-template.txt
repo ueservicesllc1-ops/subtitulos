@@ -1,0 +1,27 @@
+# ============================================
+# Video Copilot - Backend Configuration
+# ============================================
+# Copia este archivo como .env y configura tus valores
+
+# OpenAI API Configuration
+# Obtén tu API key en: https://platform.openai.com/api-keys
+OPENAI_API_KEY=tu_api_key_de_openai_aqui
+
+# Server Configuration
+PORT=5000
+NODE_ENV=development
+
+# Upload Configuration (en bytes)
+MAX_FILE_SIZE=500000000
+UPLOAD_DIR=./uploads
+OUTPUT_DIR=./outputs
+TEMP_DIR=./temp
+
+# CORS Configuration
+FRONTEND_URL=http://localhost:3000
+
+# FFmpeg Configuration
+# Dejar como 'ffmpeg' y 'ffprobe' para usar las versiones del PATH
+FFMPEG_PATH=ffmpeg
+FFPROBE_PATH=ffprobe
+
